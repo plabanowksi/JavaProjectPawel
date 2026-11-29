@@ -9,11 +9,11 @@ import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MemberTest {
-    private Member createMember() {
+    private static Member createMember() {
         return new Member(1L, "Pawel", "pawel@gmail.com");
     }
 
-    private Loan activeLoan(long id) {
+    private static Loan activeLoan(long id) {
         return new Loan(id,
             null,
             null,
@@ -23,7 +23,7 @@ class MemberTest {
             true);
     }
 
-    private Loan returnedLoan(long id) {
+    private static Loan returnedLoan(long id) {
         return new Loan(
             id,
             null,
@@ -67,14 +67,14 @@ class MemberTest {
 
     @Test
     void shouldReturnFalseWhenEmailDoesNotContainAtSign() {
-        Member member = new Member(1L, "Jan Kowalski", "jankowalski.example.com");
+        Member member = createMember();
 
         assertFalse(member.hasValidEmail());
     }
 
     @Test
     void shouldReturnTrueWhenEmailContainsAtSign() {
-        Member member = new Member(1L, "Jan Kowalski", "jan@example.com");
+        Member member = createMember();
 
         assertTrue(member.hasValidEmail());
     }

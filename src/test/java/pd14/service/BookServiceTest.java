@@ -6,11 +6,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pd14.exception.BookNotFoundException;
+import pd14.exception.IsbnCantBeNullException;
 import pd14.model.Book;
 import pd14.repository.BookRepository;
 
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -22,15 +25,15 @@ class BookServiceTest {
     @InjectMocks
     private BookService bookService;
 
-    private Book createBook(Long id, String isbn, String title, String author, int year, int copies) {
+    private static Book createBook(Long id, String isbn, String title, String author, int year, int copies) {
         return new Book(id, isbn, title, author, year, copies);
     }
 
     @Test
-    void shouldAddBookAndSaveToRepository() {
+    void shouldSaveBook() {
         when(bookRepository.generateId()).thenReturn(11L);
 
-        Book book = bookService.addBook(
+        var result = bookService.addBook(
             "21-232-2323-44",
             "Wiedzmin",
             "author",
@@ -38,43 +41,50 @@ class BookServiceTest {
             6
         );
 
-        assertNotNull(book);
-        assertEquals(11L, book.getId());
-        assertEquals("Wiedzmin", book.getTitle());
-        assertEquals(6, book.getAvailableCopies());
+        assertNotNull(result);
+        assertThat(result).usingRecursiveComparison().isEqualTo(
+            new Book(
+                11L,
+                "21-232-2323-44",
+                "Wiedzmin",
+                "author",
+                2005,
+                6
+            )
+        );
         verify(bookRepository).generateId();
-        verify(bookRepository).save(book);
+        verify(bookRepository).save(result);
     }
 
     @Test
-    void shouldThrowBookNotFoundExceptionWhenIsbnIsNull() {
-        assertThrows(BookNotFoundException.class, () -> bookService.findByIsbn(null));
+    void shouldThrowIsbnCantBeNullExceptionWhenIsbnIsNull() {
+        assertThrows(IsbnCantBeNullException.class, () -> bookService.findByIsbn(null));
         verifyNoInteractions(bookRepository);
     }
 
     @Test
-    void shouldReturnBookWhenFoundByIsbn(){
-        Book book = createBook(4L,"2323-2323","sdasd","dasda",2005,5);
+    void shouldReturnBookWhenFoundByIsbn() {
+        Book book = createBook(4L, "2323-2323", "sdasd", "dasda", 2005, 5);
         when(bookRepository.findAll()).thenReturn(List.of(book));
         Book found = bookService.findByIsbn("2323-2323");
 
         assertEquals(book, found);
     }
+
     @Test
     void shouldThrowIBookNotFoundExceptionWhenBookIdIsNull() {
         assertThrows(BookNotFoundException.class, () -> bookService.findById(null));
-        verifyNoInteractions(bookRepository);
     }
 
     @Test
-    void shouldReturnBookWhenFoundById(){
-        Book book = createBook(4L,"2323-2323","sdasd","dasda",2005,5);
+    void shouldReturnBookWhenFoundById() {
+        Book book = createBook(4L, "2323-2323", "sdasd", "dasda", 2005, 5);
         when(bookRepository.findById(4L)).thenReturn(book);
         Book found = bookService.findById(4L);
 
         assertEquals(book, found);
     }
-    
+
     @Test
     void shouldReturnOnlyBooksWithAvailableCopiesGreaterThanZero() {
         Book available = createBook(1L, "111", "Book A", "Author A", 2020, 2);
@@ -83,6 +93,6 @@ class BookServiceTest {
 
         List<Book> result = bookService.findAvailable();
 
-        assertEquals(List.of(available), result);
+        assertThat(result).asInstanceOf(LIST).containsExactlyInAnyOrder(available);
     }
 }

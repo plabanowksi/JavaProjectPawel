@@ -24,4 +24,9 @@ public class Loan {
             && this.dueDate != null
             && this.dueDate.isBefore(LocalDate.now());
     }
+    public void returnBook(Loan loan) {
+        loan.setReturnedAt(LocalDateTime.now());
+        loan.getBook().returnBack();
+        loan.setActive(false);
+    }
 }
