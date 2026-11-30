@@ -73,10 +73,8 @@ class BookIntegrationTest {
             0
         );
 
-        // when
         var availableBooks = bookService.findAvailable();
 
-        // then
         assertThat(availableBooks)
             .hasSize(1)
             .extracting(Book::getTitle)
@@ -85,7 +83,6 @@ class BookIntegrationTest {
 
     @Test
     void shouldSearchBooksByTitle() {
-        // given
         bookService.addBook(
             "9780134685991",
             "Effective Java",
