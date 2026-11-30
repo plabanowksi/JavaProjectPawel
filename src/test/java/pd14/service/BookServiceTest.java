@@ -95,4 +95,70 @@ class BookServiceTest {
 
         assertThat(result).asInstanceOf(LIST).containsExactlyInAnyOrder(available);
     }
+
+    @Test
+    void shouldFindBooksByTitle() {
+        Book book = createBook(
+            1L, "111", "Wiedzmin", "Andrzej Sapkowski", 1990, 3
+        );
+
+        when(bookRepository.findAll())
+            .thenReturn(List.of(book));
+
+        var result = bookService.search("wiedzmin");
+
+        assertEquals(1, result.size());
+        assertEquals("Wiedzmin", result.get(0).title());
+    }
+
+    @Test
+    void shouldSearchBooksIgnoringCase() {
+        Book book = createBook(
+            1L, "111", "Wiedzmin", "Andrzej Sapkowski", 1990, 3
+        );
+
+        when(bookRepository.findAll())
+            .thenReturn(List.of(book));
+
+        var result = bookService.search("WIEDZMIN");
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void shouldFindBooksByAuthor() {
+        Book book = createBook(
+            1L, "111", "Wiedzmin", "Andrzej Sapkowski", 1990, 3
+        );
+
+        when(bookRepository.findAll())
+            .thenReturn(List.of(book));
+
+        var result = bookService.search("sapkowski");
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenSearchQueryIsBlank() {
+        var result = bookService.search("   ");
+
+        assertThat(result).isEmpty();
+
+        verifyNoInteractions(bookRepository);
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenBookDoesNotMatchSearch() {
+        Book book = createBook(
+            1L, "111", "Wiedzmin", "Andrzej Sapkowski", 1990, 3
+        );
+
+        when(bookRepository.findAll())
+            .thenReturn(List.of(book));
+
+        var result = bookService.search("Harry Potter");
+
+        assertThat(result).isEmpty();
+    }
 }

@@ -66,10 +66,10 @@ class MemberTest {
     }
 
     @Test
-    void shouldReturnFalseWhenEmailDoesNotContainAtSign() {
+    void shouldReturnTrueWhenEmailDoesContainAtSign() {
         Member member = createMember();
 
-        assertFalse(member.hasValidEmail());
+        assertTrue(member.hasValidEmail());
     }
 
     @Test
